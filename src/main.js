@@ -8,6 +8,8 @@ import {hdrInfo, summary} from './edid.js';
 import * as Store from './store.js';
 import {openTestPattern} from './testpattern.js';
 import {applyToApp as applySedge} from './sedge/sedge.js';
+import {FileStore} from './sedge/themes.js';
+import {ThemeManager, addToMenu} from './sedge/theme-picker.js';
 
 const APP_ID = 'io.github.webhookstudios.Solstice';
 const SEDGE_DIR = GLib.build_filenamev([GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]), 'sedge']);
@@ -19,7 +21,7 @@ const fmtNits = n => n < 0.001 ? 'below 0.001 nits'
 const hz = r => `${(Math.round(r * 100) / 100).toString()} Hz`;
 
 class SolsticeWindow {
-    constructor(app) {
+    constructor(app, themeStore) {
         this.win = new Adw.ApplicationWindow({application: app, title: 'Solstice', default_width: 600, default_height: 760});
         this.toasts = new Adw.ToastOverlay();
         this.backlightRows = new Map();  // connector -> {scale, label, dragging}
@@ -29,7 +31,9 @@ class SolsticeWindow {
         const header = new Adw.HeaderBar();
         const menu = new Gio.Menu();
         menu.append('About Solstice', 'app.about');
-        header.pack_end(new Gtk.MenuButton({icon_name: 'open-menu-symbolic', menu_model: menu, tooltip_text: 'Main menu'}));
+        const menuBtn = new Gtk.MenuButton({icon_name: 'open-menu-symbolic', menu_model: menu, tooltip_text: 'Main menu'});
+        addToMenu(menuBtn, themeStore);  // theme, light/dark and accent at the top of the menu
+        header.pack_end(menuBtn);
         const patternBtn = new Gtk.Button({icon_name: 'view-grid-symbolic', tooltip_text: 'Brightness test pattern'});
         patternBtn.connect('clicked', () => openTestPattern(this.win));
         header.pack_end(patternBtn);
@@ -341,7 +345,13 @@ class SolsticeWindow {
 
 export function main(argv = []) {
     const app = new Adw.Application({application_id: APP_ID, flags: Gio.ApplicationFlags.DEFAULT_FLAGS});
-    app.connect('startup', () => applySedge(SEDGE_DIR));
+    // The theme choice lives in ~/.config/<app id>/theme.json. The test pattern draws its own grays,
+    // so no theme ever tints it.
+    const themeStore = new FileStore(APP_ID);
+    app.connect('startup', () => {
+        applySedge(SEDGE_DIR);
+        app.themes = new ThemeManager(themeStore);
+    });
     const about = new Gio.SimpleAction({name: 'about'});
     about.connect('activate', () => new Adw.AboutDialog({
         application_name: 'Solstice', application_icon: APP_ID, developer_name: 'webhookstudios',
@@ -351,7 +361,7 @@ export function main(argv = []) {
     app.add_action(about);
     app.connect('activate', () => {
         if (!app.active_window)
-            app.window = new SolsticeWindow(app);
+            app.window = new SolsticeWindow(app, themeStore);
         app.active_window.present();
     });
     return app.runAsync(['solstice', ...argv]);

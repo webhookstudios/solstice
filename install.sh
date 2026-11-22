@@ -22,6 +22,7 @@ fi
 mkdir -p "$DEST" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps" "$CONFIG/autostart" "$(dirname "$BIN")"
 rm -rf "$DEST"/*
 cp "$ROOT"/src/*.js "$DEST/"
+cp -r "$ROOT/src/sedge" "$DEST/"
 cp "$ROOT/bin/solstice" "$DEST/launcher.js"
 
 # A small wrapper so "solstice on", "solstice off" etc. work in a terminal or a keyboard shortcut.
