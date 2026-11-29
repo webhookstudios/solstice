@@ -1,11 +1,13 @@
-# Solstice 1.1.3
+# Solstice 1.2.0
 
-A new app icon. Everything else works exactly as before.
+Solstice now has a theme picker. Everything else works as before.
 
-- The app icon is redrawn in the new Sedge style: a teal tile with a light symbol, the same size as before in the dock and the app grid.
+- The main menu starts with a theme picker: twelve color themes, light, dark or system for the Sedge theme, and ten accent colors.
+- The brightness test pattern keeps its own grays, so no theme tints it.
+- Installing from source with install.sh now copies the shared style files too.
 
 Install:
 
 ```bash
-sudo apt install ./solstice_1.1.3_all.deb
+sudo apt install ./solstice_1.2.0_all.deb
 ```
