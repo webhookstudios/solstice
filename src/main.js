@@ -8,7 +8,7 @@ import {hdrInfo, summary} from './edid.js';
 import * as Store from './store.js';
 import {openTestPattern} from './testpattern.js';
 import {applyToApp as applySedge} from './sedge/sedge.js';
-import {FileStore} from './sedge/themes.js';
+import {FileStore, SharedStore} from './sedge/themes.js';
 import {ThemeManager, addToMenu} from './sedge/theme-picker.js';
 
 const APP_ID = 'io.github.webhookstudios.Solstice';
@@ -347,7 +347,7 @@ export function main(argv = []) {
     const app = new Adw.Application({application_id: APP_ID, flags: Gio.ApplicationFlags.DEFAULT_FLAGS});
     // The theme choice lives in ~/.config/<app id>/theme.json. The test pattern draws its own grays,
     // so no theme ever tints it.
-    const themeStore = new FileStore(APP_ID);
+    const themeStore = new SharedStore(APP_ID, 'Solstice', new FileStore(APP_ID));
     app.connect('startup', () => {
         applySedge(SEDGE_DIR);
         app.themes = new ThemeManager(themeStore);
